@@ -37,5 +37,10 @@ images/
 *.jpg
 *.webp
 
+# ...except the wordpress.org listing media, which has to be tracked
+!.wordpress-org/*.png
+!.wordpress-org/*.jpg
+!.wordpress-org/*.gif
+
 # Build — published as a GitHub Release asset, not tracked
 dist/
