@@ -30,13 +30,12 @@ class WRT_Inspector_Panel {
    * @param WRT_Inspector_Route  $route
    */
   public function add_node($wp_admin_bar, WRT_Inspector_Route $route): void {
-    $template = $route->template_relative();
-    $label    = $template ? basename($template) : 'no template';
+    $template = $route->template_relative() ?: 'no template';
     $id       = $route->object_id();
 
     $wp_admin_bar->add_node([
       'id'    => self::NODE_ID,
-      'title' => '<span class="wrt-insp-bar-glyph">&#9639;</span> ' . esc_html($label),
+      'title' => '<span class="wrt-insp-bar-glyph">&#9639;</span> ' . esc_html('What Renders This'),
       'href'  => '#wrt-inspector-panel',
       'meta'  => [
         'class' => 'wrt-insp-bar-node',

@@ -2,7 +2,7 @@
 
 A dev-only WordPress plugin that answers, on any frontend page: **which template file rendered this**, what the route and post context are, which ACF field groups are attached, and the ordered chain of theme partials that fired.
 
-- **Version:** 1.1.0
+- **Version:** 1.2.0
 - **Author:** Ian Garcia
 - **License:** GPL-2.0-or-later
 - **Requires PHP:** 7.4+
@@ -11,7 +11,7 @@ A dev-only WordPress plugin that answers, on any frontend page: **which template
 
 ## What it does
 
-Adds an admin bar node whose label is the resolved template filename. Click it and a panel opens with the full picture:
+Adds an admin bar node labelled **What Renders This**, with the resolved template in its tooltip. Click it and a panel opens with the full picture:
 
 | Section      | What it shows                                                                                     |
 | ------------ | ------------------------------------------------------------------------------------------------- |
@@ -81,7 +81,7 @@ Whenever the gate passes, the plugin sends `nocache_headers()` on `send_headers`
 
 ## Usage
 
-- **Admin bar node** — the label is the resolved template filename; the tooltip carries the object ID. Click to toggle the panel, `Esc` to close.
+- **Admin bar node** — the label is the plugin name; the tooltip carries the resolved template and the object ID. Click to toggle the panel, `Esc` to close.
 - **`?wrt-inspect=1`** — renders the panel already open, independent of the admin bar. Use this when a theme suppresses the bar or a user has turned it off.
 - **`?wrt-inspect-values=1`** — adds ACF field *values* to the panel and to the copied report. Off by default, and the values are not fetched server-side at all unless the parameter is present. The **show values** link in the ACF section toggles it.
 
@@ -114,7 +114,7 @@ That catches `include`, `require`, `get_template_part()` and `include_module()` 
 
 ### Why the node is added on `wp_before_admin_bar_render`
 
-The node label is the resolved template, so it cannot be built before `template_include` has fired. Both `admin_bar_menu` and `wp_before_admin_bar_render` are safe on that count — they fire back to back inside `wp_admin_bar_render()`, which runs on `wp_body_open` (or `wp_footer` as a fallback), long after the template is known. `_wp_admin_bar_init()` runs earlier on `template_redirect`, but it only instantiates `WP_Admin_Bar` and registers core's callbacks; it does not fire `admin_bar_menu`.
+The node tooltip carries the resolved template, so the node cannot be built before `template_include` has fired. Both `admin_bar_menu` and `wp_before_admin_bar_render` are safe on that count — they fire back to back inside `wp_admin_bar_render()`, which runs on `wp_body_open` (or `wp_footer` as a fallback), long after the template is known. `_wp_admin_bar_init()` runs earlier on `template_redirect`, but it only instantiates `WP_Admin_Bar` and registers core's callbacks; it does not fire `admin_bar_menu`.
 
 `wp_before_admin_bar_render` is used because it runs after every `admin_bar_menu` callback, which puts the node last in the bar.
 
@@ -146,7 +146,7 @@ rm -rf dist && mkdir -p dist/wrt-inspector
 cp wrt-inspector.php README.md LICENCE dist/wrt-inspector/
 cp -r includes assets dist/wrt-inspector/
 pwsh -NoProfile -Command "Compress-Archive -Path 'dist/wrt-inspector' -DestinationPath 'dist/wrt-inspector.zip' -Force"
-gh release create v1.1.0 dist/wrt-inspector.zip
+gh release create v1.2.0 dist/wrt-inspector.zip
 ```
 
 The zip must contain a single top-level `wrt-inspector/` directory. A flat zip unpacks loose into `wp-content/plugins/` and WordPress will not recognise it as a plugin.
