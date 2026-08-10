@@ -2,7 +2,7 @@
 
 A dev-only WordPress plugin that answers, on any frontend page: **which template file rendered this**, what the route and post context are, which ACF field groups are attached, and the ordered chain of theme partials that fired.
 
-- **Version:** 1.2.0
+- **Version:** 1.2.1
 - **Author:** Ian Garcia
 - **License:** GPL-2.0-or-later
 - **Requires PHP:** 7.4+
@@ -42,10 +42,12 @@ Assigned  (none — resolved by hierarchy)
 
 ## Installation
 
-Grab `wrt-inspector.zip` from the [latest release](https://github.com/quietcactus/what-renders-this/releases/latest), then either:
+Grab `what-renders-this.zip` from the [latest release](https://github.com/quietcactus/what-renders-this/releases/latest), then either:
 
 - **Upload it** — **Plugins → Add New → Upload Plugin**, pick the zip, activate.
-- **Unpack it** — extract `wrt-inspector/` into `wp-content/plugins/`, activate **What Renders This** in **Plugins**.
+- **Unpack it** — extract `what-renders-this/` into `wp-content/plugins/`, activate **What Renders This** in **Plugins**.
+
+Upgrading from 1.2.0 or earlier, which shipped as `wrt-inspector/`: install this version, then delete the old `wrt-inspector/` folder and reactivate. WordPress treats the renamed directory as a separate plugin, so both will be listed until you remove the old one.
 
 There is nothing to configure. The plugin writes no options, creates no tables, and makes no database writes at all.
 
@@ -91,7 +93,7 @@ Whenever the gate passes, the plugin sends `nocache_headers()` on `send_headers`
 
 | File                                        | Responsibility                                                                                 |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `wrt-inspector.php`                          | Bootstrap — constants, `wrt_inspector_enabled()`, hook wiring on `init`.                        |
+| `what-renders-this.php`                      | Bootstrap — constants, `wrt_inspector_enabled()`, hook wiring on `init`.                        |
 | `includes/class-wrt-inspector-gate.php`      | On/off switch, capability check, request-type check.                                           |
 | `includes/class-wrt-inspector-route.php`     | Captures `template_include` and every `{$type}_template_hierarchy` filter; route conditionals. |
 | `includes/class-wrt-inspector-trace.php`     | Snapshots `get_included_files()` and diffs it to produce the partial chain.                    |
@@ -139,18 +141,17 @@ Verify against the route types that actually differ:
 
 ## Development
 
-There is no build step — the source in `includes/` and `assets/` is what runs. `dist/` is gitignored; it is a scratch copy of the installable files plus the zip, rebuilt at release time and attached to the GitHub Release:
+There is no build step for development — the source in `includes/` and `assets/` is what runs. `dist/` is gitignored; it is a scratch copy of the installable files plus the zip, rebuilt at release time and attached to the GitHub Release:
 
 ```bash
-rm -rf dist && mkdir -p dist/wrt-inspector
-cp wrt-inspector.php README.md LICENCE dist/wrt-inspector/
-cp -r includes assets dist/wrt-inspector/
-pwsh -NoProfile -Command "Compress-Archive -Path 'dist/wrt-inspector' -DestinationPath 'dist/wrt-inspector.zip' -Force"
-gh release create v1.2.0 dist/wrt-inspector.zip
+./build.sh
+gh release create "v$(./build.sh --version)" dist/what-renders-this.zip
 ```
 
-The zip must contain a single top-level `wrt-inspector/` directory. A flat zip unpacks loose into `wp-content/plugins/` and WordPress will not recognise it as a plugin.
+`build.sh` refuses to build if the plugin header, `WRT_INSPECTOR_VERSION` and the `Stable tag` in `readme.txt` disagree, and asserts that the zip contains a single top-level `what-renders-this/` directory. A flat zip unpacks loose into `wp-content/plugins/` and WordPress will not recognise it as a plugin.
+
+`readme.txt` is what wordpress.org reads; `README.md` is for GitHub. Both are shipped in the zip. Listing media — screenshots, banners, icons — lives in `.wordpress-org/` and is never shipped; see the README in that directory for the required filenames.
 
 ## License
 
-GPL-2.0-or-later. See [LICENCE](LICENCE).
+GPL-2.0-or-later. See [LICENSE](LICENSE).
