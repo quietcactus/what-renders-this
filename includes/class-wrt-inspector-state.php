@@ -94,10 +94,16 @@ class WRT_Inspector_State {
     ];
   }
 
+  /**
+   * Read-only toggle for panel visibility — no form is processed and no
+   * state changes, so nonce verification does not apply here.
+   */
   public static function param(string $key): bool {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     if (! isset($_GET[$key])) {
       return false;
     }
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $value = sanitize_text_field(wp_unslash($_GET[$key]));
     return $value !== '' && $value !== '0';
   }

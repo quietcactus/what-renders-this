@@ -2,9 +2,9 @@
 Contributors: quietcactus
 Tags: developer, debug, templates, acf, theme
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -96,6 +96,10 @@ Either it was included after `wp_footer`, or it lives outside the parent and chi
 4. The copied markdown report pasted into an AI coding assistant.
 
 == Changelog ==
+
+= 1.2.2 =
+* Updated "Tested up to" to 7.0.
+* Silenced a nonce-verification warning on the panel's read-only `$_GET` toggle; no form data is processed and no state changes.
 
 = 1.2.1 =
 * Fixed the license: the shipped license file was MIT while the plugin header declared GPL-2.0-or-later. The file is now the GPL-2.0 text.

@@ -2,7 +2,7 @@
 
 A dev-only WordPress plugin that answers, on any frontend page: **which template file rendered this**, what the route and post context are, which ACF field groups are attached, and the ordered chain of theme partials that fired.
 
-- **Version:** 1.2.1
+- **Version:** 1.2.2
 - **Author:** Ian Garcia
 - **License:** GPL-2.0-or-later
 - **Requires PHP:** 7.4+
