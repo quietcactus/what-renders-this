@@ -2,7 +2,7 @@
 
 A dev-only WordPress plugin that answers, on any frontend page: **which template file rendered this**, what the route and post context are, which ACF field groups are attached, and the ordered chain of theme partials that fired.
 
-- **Version:** 1.2.2
+- **Version:** 1.3.0
 - **Author:** Ian Garcia
 - **License:** GPL-2.0-or-later
 - **Requires PHP:** 7.4+
@@ -85,7 +85,7 @@ Whenever the gate passes, the plugin sends `nocache_headers()` on `send_headers`
 
 - **Admin bar node** — the label is the plugin name; the tooltip carries the resolved template and the object ID. Click to toggle the panel, `Esc` to close.
 - **`?wrt-inspect=1`** — renders the panel already open, independent of the admin bar. Use this when a theme suppresses the bar or a user has turned it off.
-- **`?wrt-inspect-values=1`** — adds ACF field *values* to the panel and to the copied report. Off by default, and the values are not fetched server-side at all unless the parameter is present. The **show values** link in the ACF section toggles it.
+- **`?wrt-inspect-values=1`** — adds ACF field *values* to the panel and to the copied report. Off by default, and the values are not fetched server-side at all unless the parameter is present. The one exception is flexible content fields, which are always read so the report can list which layouts the page uses; only the layout names are shown, never the content. The **show values** link in the ACF section toggles it.
 
 > Field values are live client content. Turning them on can put names, addresses or unpublished copy into anything you paste the report into. That is why it is opt-in per request rather than a saved preference.
 

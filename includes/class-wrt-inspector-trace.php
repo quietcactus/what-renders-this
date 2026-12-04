@@ -68,6 +68,42 @@ class WRT_Inspector_Trace {
     return $file;
   }
 
+  /**
+   * Theme and plugin stylesheets or scripts actually printed on this page, in
+   * print order. Core files (wp-includes, wp-admin) and inline-only handles
+   * are skipped: an agent never edits those.
+   *
+   * @param WP_Dependencies $deps wp_styles() or wp_scripts()
+   */
+  public static function assets($deps): array {
+    $strip  = function (string $url): string {
+      return (string) preg_replace('#^(https?:)?//#', '', $url);
+    };
+    $themes = [];
+    foreach ([get_stylesheet_directory_uri(), get_template_directory_uri()] as $uri) {
+      $themes[$strip($uri) . '/'] = basename($uri) . '/';
+    }
+
+    $out = [];
+    foreach ((array) $deps->done as $handle) {
+      if ($handle === 'wrt-inspector' || empty($deps->registered[$handle]->src)) {
+        continue;
+      }
+      $src = (string) $deps->registered[$handle]->src;
+      if (strpos($src, '/wp-includes/') !== false || strpos($src, '/wp-admin/') !== false) {
+        continue;
+      }
+      foreach ($themes as $prefix => $dir) {
+        if (strpos($strip($src), $prefix) === 0) {
+          $src = $dir . substr($strip($src), strlen($prefix));
+          break;
+        }
+      }
+      $out[] = ['handle' => $handle, 'src' => $src];
+    }
+    return $out;
+  }
+
   private static function roots(): array {
     return array_unique([
       wp_normalize_path(get_stylesheet_directory()),

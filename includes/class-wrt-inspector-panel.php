@@ -248,7 +248,17 @@ class WRT_Inspector_Panel {
     $lines[] = 'Route     ' . ($context['conditionals'] ? implode(' · ', $context['conditionals']) : 'none matched')
       . ($context['post_type'] ? ' · post_type=' . $context['post_type'] : '')
       . ($context['object_id'] ? ' · ID ' . $context['object_id'] : '');
+    $lines[] = 'Object    ' . $context['object'];
+    $lines[] = 'Body      ' . ($context['body_classes'] ? implode(' ', $context['body_classes']) : '(none)');
     $lines[] = 'Template  ' . ($context['template'] ?: '(not captured)');
+
+    if ($context['candidates']) {
+      $names = [];
+      foreach ($context['candidates'] as $candidate) {
+        $names[] = $candidate['name'] . ($candidate['winner'] ? ' (used)' : '');
+      }
+      $lines[] = 'Considered ' . implode(' > ', $names);
+    }
 
     if ($context['post_id']) {
       $assigned = $context['assigned'] && $context['assigned'] !== 'default'
@@ -282,6 +292,17 @@ class WRT_Inspector_Panel {
           $lines[] = $context['with_values']
             ? sprintf('    %s: %s', $field['name'], $field['value'])
             : sprintf('    %s (%s)', $field['name'], $field['type']);
+
+          if ($field['sub_fields']) {
+            $lines[] = '      sub fields: ' . implode(', ', $field['sub_fields']);
+          }
+          if ($field['layouts']) {
+            $lines[] = '      layouts on this page, in order: '
+              . ($field['layouts_used'] ? implode(', ', $field['layouts_used']) : '(none)');
+            foreach ($field['layouts'] as $layout => $sub_fields) {
+              $lines[] = sprintf('      layout %s: %s', $layout, $sub_fields ? implode(', ', $sub_fields) : '(no fields)');
+            }
+          }
         }
       }
     }
@@ -294,6 +315,18 @@ class WRT_Inspector_Panel {
     } else {
       foreach ($context['partials'] as $index => $partial) {
         $lines[] = ((int) $index + 1) . '. ' . $partial;
+      }
+    }
+
+    foreach (['styles' => 'Stylesheets', 'scripts' => 'Scripts'] as $key => $label) {
+      $lines[] = '';
+      $lines[] = '## ' . $label . ', theme and plugin, print order';
+      if (! $context[$key]) {
+        $lines[] = 'None.';
+        continue;
+      }
+      foreach ($context[$key] as $asset) {
+        $lines[] = '- ' . $asset['handle'] . '  ' . $asset['src'];
       }
     }
 

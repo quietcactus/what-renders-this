@@ -72,8 +72,20 @@
   color: #3d3d3a;
 }
 
-.wrt-insp-btn:hover {
-  background: #f0eee6;
+/* Doubled class so theme rules like `button:hover { color: #fff }` cannot win
+   the color and leave light text on a light background. #fff on #141413 is 18:1. */
+.wrt-insp .wrt-insp-btn:hover {
+  background: #141413;
+  border-color: #141413;
+  color: #ffffff;
+}
+
+/* all: unset strips the browser focus ring, so keyboard users need one back. */
+.wrt-insp .wrt-insp-btn:focus-visible,
+.wrt-insp .wrt-insp-mini:focus-visible,
+.wrt-insp .wrt-insp-toggle:focus-visible {
+  outline: 2px solid #141413;
+  outline-offset: 2px;
 }
 
 .wrt-insp-close {
