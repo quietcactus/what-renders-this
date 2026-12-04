@@ -1,0 +1,8 @@
+{
+  "name": "what-renders-this",
+  "private": true,
+  "description": "Build tooling for the What Renders This WordPress plugin.",
+  "scripts": {
+    "build": "node scripts/build-dist.js"
+  }
+}
