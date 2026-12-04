@@ -144,11 +144,11 @@ Verify against the route types that actually differ:
 There is no build step for development — the source in `includes/` and `assets/` is what runs. `dist/` is gitignored; it is a scratch copy of the installable files plus the zip, rebuilt at release time and attached to the GitHub Release:
 
 ```bash
-./build.sh
-gh release create "v$(./build.sh --version)" dist/what-renders-this.zip
+npm run build
+gh release create "v$(npm run -s build -- --version)" dist/what-renders-this.zip
 ```
 
-`build.sh` refuses to build if the plugin header, `WRT_INSPECTOR_VERSION` and the `Stable tag` in `readme.txt` disagree, and asserts that the zip contains a single top-level `what-renders-this/` directory. A flat zip unpacks loose into `wp-content/plugins/` and WordPress will not recognise it as a plugin.
+The build needs only Node, no `npm install`. It refuses to build if the plugin header, `WRT_INSPECTOR_VERSION` and the `Stable tag` in `readme.txt` disagree, warns when building from anything but a clean, fully merged `main`, and reads the zip back to confirm every file is there under a single top-level `what-renders-this/` directory. A flat zip unpacks loose into `wp-content/plugins/` and WordPress will not recognise it as a plugin.
 
 `readme.txt` is what wordpress.org reads; `README.md` is for GitHub. Both are shipped in the zip. Listing media — screenshots, banners, icons — lives in `.wordpress-org/` and is never shipped; see the README in that directory for the required filenames.
 
