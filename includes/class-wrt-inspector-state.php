@@ -91,6 +91,10 @@ class WRT_Inspector_State {
       'groups'            => $this->acf->groups($post_id, $with_values),
       'partials'          => $this->trace->partials(),
       'traced'            => $this->trace->has_baseline(),
+      'body_classes'      => get_body_class(),
+      // Footer scripts and late styles print at wp_footer priority 20, before this runs.
+      'styles'            => WRT_Inspector_Trace::assets(wp_styles()),
+      'scripts'           => WRT_Inspector_Trace::assets(wp_scripts()),
     ];
   }
 

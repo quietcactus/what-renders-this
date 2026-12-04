@@ -81,7 +81,9 @@
       if (context) {
         const report = panel.querySelector('.wrt-insp-report');
         if (report) {
-          copyFrom(context, report.value);
+          // Read at copy time: the bug may only show at the width the reporter is on.
+          const viewport = `Viewport  ${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio}x`;
+          copyFrom(context, report.value.replace(/^(URL .*)$/m, `$1\n${viewport}`));
         }
       }
     });

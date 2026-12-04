@@ -4,7 +4,7 @@
  * Plugin Name: What Renders This
  * Plugin URI:  https://github.com/quietcactus/what-renders-this
  * Description: Dev-only frontend inspector. Answers which template file rendered the page, what the route and post context are, which ACF field groups are attached, and the ordered chain of theme partials that fired.
- * Version:     1.2.2
+ * Version:     1.2.3
  * Author:      Ian Garcia
  * License:     GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,7 +18,7 @@ if (! defined('ABSPATH')) {
 
 define('WRT_INSPECTOR_DIR', plugin_dir_path(__FILE__));
 define('WRT_INSPECTOR_URL', plugin_dir_url(__FILE__));
-define('WRT_INSPECTOR_VERSION', '1.2.2');
+define('WRT_INSPECTOR_VERSION', '1.2.3');
 
 require_once WRT_INSPECTOR_DIR . 'includes/class-wrt-inspector-gate.php';
 require_once WRT_INSPECTOR_DIR . 'includes/class-wrt-inspector-route.php';

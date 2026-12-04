@@ -4,7 +4,7 @@ Tags: developer, debug, templates, acf, theme
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -96,6 +96,12 @@ Either it was included after `wp_footer`, or it lives outside the parent and chi
 4. The copied markdown report pasted into an AI coding assistant.
 
 == Changelog ==
+
+= 1.2.3 =
+* Fixed the "Copy context" and close buttons going unreadable on hover when a theme sets a light `button:hover` text color. Hover is now white on near-black.
+* Restored a visible keyboard focus ring on panel buttons and links.
+* The copied report now includes the object type, body classes, every template the hierarchy considered, the viewport size at copy time, and the theme and plugin stylesheets and scripts printed on the page.
+* The copied report now lists repeater and group sub fields, and for flexible content the layouts used on the page in order plus each layout's fields.
 
 = 1.2.2 =
 * Updated "Tested up to" to 7.0.

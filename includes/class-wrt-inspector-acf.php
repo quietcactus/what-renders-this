@@ -44,12 +44,39 @@ class WRT_Inspector_ACF {
 
       foreach ($fields as $field) {
         $row = [
-          'name'  => isset($field['name']) ? $field['name'] : '',
-          'type'  => isset($field['type']) ? $field['type'] : '',
-          'value' => null,
+          'name'         => isset($field['name']) ? $field['name'] : '',
+          'type'         => isset($field['type']) ? $field['type'] : '',
+          'value'        => null,
+          'sub_fields'   => self::names(isset($field['sub_fields']) ? $field['sub_fields'] : []),
+          'layouts'      => [],
+          'layouts_used' => [],
         ];
+
+        // shortcut: one level deep only, upgrade if nested layouts become common.
+        if ($row['type'] === 'flexible_content' && ! empty($field['layouts'])) {
+          foreach ((array) $field['layouts'] as $layout) {
+            if (! empty($layout['name'])) {
+              $row['layouts'][$layout['name']] = self::names(isset($layout['sub_fields']) ? $layout['sub_fields'] : []);
+            }
+          }
+        }
+
+        $raw = null;
+        if ($row['name'] !== '' && ($with_values || $row['type'] === 'flexible_content')) {
+          $raw = get_field($row['name'], $post_id, false);
+        }
+
+        // Unformatted flexible content rows carry their layout name, in page order.
+        if ($row['type'] === 'flexible_content' && is_array($raw)) {
+          foreach ($raw as $layout_row) {
+            if (is_array($layout_row) && isset($layout_row['acf_fc_layout'])) {
+              $row['layouts_used'][] = (string) $layout_row['acf_fc_layout'];
+            }
+          }
+        }
+
         if ($with_values && $row['name'] !== '') {
-          $row['value'] = self::stringify(get_field($row['name'], $post_id, false));
+          $row['value'] = self::stringify($raw);
         }
         $rows[] = $row;
       }
@@ -63,6 +90,10 @@ class WRT_Inspector_ACF {
     }
 
     return $out;
+  }
+
+  private static function names(array $fields): array {
+    return array_values(array_filter(wp_list_pluck($fields, 'name')));
   }
 
   /**
