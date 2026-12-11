@@ -2,6 +2,14 @@
   "name": "what-renders-this",
   "private": true,
   "description": "Build tooling for the What Renders This WordPress plugin.",
+  "files": [
+    "what-renders-this.php",
+    "readme.txt",
+    "README.md",
+    "LICENSE",
+    "includes",
+    "assets"
+  ],
   "scripts": {
     "build": "node scripts/build-dist.js"
   }

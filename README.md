@@ -100,6 +100,7 @@ Whenever the gate passes, the plugin sends `nocache_headers()` on `send_headers`
 | `includes/class-wrt-inspector-acf.php`       | Resolves attached field groups and locates their local-JSON files.                             |
 | `includes/class-wrt-inspector-panel.php`     | Admin bar node, panel markup, markdown report.                                                 |
 | `includes/class-wrt-inspector-state.php`     | Composes the above and builds the context array once, at the end of the footer.                |
+| `includes/class-wrt-inspector-updater.php`   | Offers updates from this repo's GitHub releases. See [Updates](#updates).                      |
 | `assets/inspector.css` / `inspector.js`     | Namespaced panel styling, toggle and clipboard behaviour.                                      |
 
 ### Why the partial tracer works the way it does
@@ -149,6 +150,21 @@ gh release create "v$(npm run -s build -- --version)" dist/what-renders-this.zip
 ```
 
 The build needs only Node, no `npm install`. It refuses to build if the plugin header, `WRT_INSPECTOR_VERSION` and the `Stable tag` in `readme.txt` disagree, warns when building from anything but a clean, fully merged `main`, and reads the zip back to confirm every file is there under a single top-level `what-renders-this/` directory. A flat zip unpacks loose into `wp-content/plugins/` and WordPress will not recognise it as a plugin.
+
+`scripts/build-dist.js` is a copy of the one in `wp-plugin-starter`, which reads the slug and shipped paths from `package.json` (`name`, `files`) and leaves `tests/` out of the zip. Fix bugs there and copy the file over; do not edit this copy in place.
+
+### Updates
+
+Installed copies update from this repo's GitHub releases, through the normal Plugins screen and the per-site auto-update toggle. `includes/class-wrt-inspector-updater.php` reads the tag that `releases/latest` redirects to (no GitHub API, so no rate limit), caches it for 12 hours, and offers `releases/download/<tag>/what-renders-this.zip`. The "View details" links are hidden, so sites show no changelog or repo links.
+
+For that to work:
+
+- the repo is public;
+- the `Update URI` header and `WRT_INSPECTOR_UPDATE_URI` both hold the repo URL, exactly;
+- each release is tagged `vX.Y.Z` matching the header `Version` and has `what-renders-this.zip` attached, which the `gh release create` line above does;
+- drafts and pre-releases are skipped, since `releases/latest` ignores them.
+
+Check: `php includes/tests/test-updater.php`.
 
 `readme.txt` is what wordpress.org reads; `README.md` is for GitHub. Both are shipped in the zip. Listing media — screenshots, banners, icons — lives in `.wordpress-org/` and is never shipped; see the README in that directory for the required filenames.
 

@@ -1,17 +1,26 @@
 /**
  * Build the installable plugin into dist/.
  *
- * Stages the plugin file, readme.txt, README.md, LICENSE, includes/ and
- * assets/ into dist/what-renders-this/, then zips that folder to
- * dist/what-renders-this.zip with what-renders-this/ as the zip root. A flat
- * zip unpacks loose into wp-content/plugins/ and WordPress will not recognise
- * it as a plugin, so the zip is read back and checked before the build passes.
+ * Generic across plugins: everything project-specific comes from package.json.
+ *   name   the plugin slug. The main file is <name>.php and the zip root is <name>/.
+ *   files  what ships, relative to the repo root. Files or directories.
+ *
+ * Inside shipped directories, every `tests/` and `node_modules/` directory and
+ * every dotfile (.gitkeep, .DS_Store) is left out.
+ *
+ * Stages the shipped files into dist/<name>/, then zips that folder to
+ * dist/<name>.zip with <name>/ as the zip root. A flat zip unpacks loose into
+ * wp-content/plugins/ and WordPress will not recognise it as a plugin, so the
+ * zip is read back and checked before the build passes.
  *
  * No dependencies: the zip step shells out to PowerShell on Windows and to
  * `zip` everywhere else.
  *
  * Run:   npm run build
- * Then:  gh release create "v$(npm run -s build -- --version)" dist/what-renders-this.zip
+ * Then:  gh release create "v$(npm run -s build -- --version)" dist/<name>.zip
+ *
+ * Keep this file identical in every plugin: fix it in wp-plugin-starter and
+ * copy it over, rather than editing a copy.
  */
 
 'use strict';
@@ -21,14 +30,8 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const SLUG = 'what-renders-this';
-const DIST = path.join(ROOT, 'dist');
-const STAGE = path.join(DIST, SLUG);
-const ZIP = path.join(DIST, SLUG + '.zip');
 const IS_WINDOWS = process.platform === 'win32';
-
-// What ships, relative to the repo root.
-const SOURCES = [SLUG + '.php', 'readme.txt', 'README.md', 'LICENSE', 'includes', 'assets'];
+const EXCLUDED_DIRS = new Set(['tests', 'node_modules']);
 
 function fail(message) {
   console.error('build failed: ' + message);
@@ -42,6 +45,35 @@ function toPosix(file) {
 function read(file) {
   return fs.readFileSync(path.join(ROOT, file), 'utf8');
 }
+
+function config() {
+  let pkg;
+
+  try {
+    pkg = JSON.parse(read('package.json'));
+  } catch (e) {
+    fail('could not read package.json: ' + e.message);
+  }
+
+  if (!pkg.name || !/^[a-z0-9-]+$/.test(pkg.name)) {
+    fail('package.json "name" must be the plugin slug (lowercase letters, digits, dashes).');
+  }
+
+  if (!Array.isArray(pkg.files) || !pkg.files.length) {
+    fail('package.json "files" must list what ships in the zip.');
+  }
+
+  if (!pkg.files.includes(pkg.name + '.php')) {
+    fail('package.json "files" must include the main plugin file, ' + pkg.name + '.php.');
+  }
+
+  return { slug: pkg.name, sources: pkg.files };
+}
+
+const { slug: SLUG, sources: SOURCES } = config();
+const DIST = path.join(ROOT, 'dist');
+const STAGE = path.join(DIST, SLUG);
+const ZIP = path.join(DIST, SLUG + '.zip');
 
 function git(args) {
   const result = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
@@ -60,18 +92,25 @@ function pluginVersion() {
 }
 
 /**
- * The header, the runtime constant and readme.txt's Stable tag all state the
- * version independently. Shipping them out of sync means the .org listing
- * advertises a version the zip does not contain, and the asset cache-buster
- * does not change.
+ * The header, a *_VERSION constant and readme.txt's Stable tag can all state
+ * the version independently. Shipping them out of sync means the .org listing
+ * advertises a version the zip does not contain, and asset cache-busting keyed
+ * on the constant does not change. Each check runs only when that source
+ * exists.
  */
 function checkVersions(version) {
-  const constant = read(SLUG + '.php').match(/define\('WRT_INSPECTOR_VERSION',\s*'([^']+)'\)/);
-  const stable = read('readme.txt').match(/^Stable tag:\s*(.+?)\s*$/m);
-  const pairs = [
-    ['WRT_INSPECTOR_VERSION', constant ? constant[1] : '(missing)'],
-    ['readme.txt Stable tag', stable ? stable[1] : '(missing)'],
-  ];
+  const pairs = [];
+  const constant = read(SLUG + '.php').match(/define\(\s*['"]([A-Z0-9_]+_VERSION)['"]\s*,\s*['"]([^'"]+)['"]\s*\)/);
+
+  if (constant) {
+    pairs.push([constant[1], constant[2]]);
+  }
+
+  if (SOURCES.includes('readme.txt')) {
+    const stable = read('readme.txt').match(/^Stable tag:\s*(.+?)\s*$/m);
+
+    pairs.push(['readme.txt Stable tag', stable ? stable[1] : '(missing)']);
+  }
 
   pairs.forEach(([label, value]) => {
     if (value !== version) {
@@ -114,7 +153,7 @@ function warnAboutSource() {
 /**
  * Every file under a directory, relative to `base`.
  */
-function walk(dir, base) {
+function walk(dir, base, skipExcluded) {
   if (!fs.existsSync(dir)) {
     return [];
   }
@@ -122,7 +161,15 @@ function walk(dir, base) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
 
-    return entry.isDirectory() ? walk(full, base) : [path.relative(base, full)];
+    if (skipExcluded && entry.name.startsWith('.')) {
+      return [];
+    }
+
+    if (entry.isDirectory()) {
+      return skipExcluded && EXCLUDED_DIRS.has(entry.name) ? [] : walk(full, base, skipExcluded);
+    }
+
+    return [path.relative(base, full)];
   });
 }
 
@@ -131,10 +178,10 @@ function sourceFiles() {
     const full = path.join(ROOT, source);
 
     if (!fs.existsSync(full)) {
-      fail('missing ' + source);
+      fail('missing ' + source + ' (listed in package.json "files")');
     }
 
-    return fs.statSync(full).isDirectory() ? walk(full, ROOT) : [source];
+    return fs.statSync(full).isDirectory() ? walk(full, ROOT, true) : [source];
   });
 }
 
@@ -144,7 +191,7 @@ function sourceFiles() {
  */
 function stage(files) {
   const shipped = new Set(files.map(toPosix));
-  const dropped = walk(STAGE, STAGE).map(toPosix).filter((file) => !shipped.has(file));
+  const dropped = walk(STAGE, STAGE, false).map(toPosix).filter((file) => !shipped.has(file));
 
   if (dropped.length) {
     console.log('Removing ' + dropped.length + ' file(s) no longer in the source:');
@@ -199,7 +246,7 @@ function zipEntries() {
   }
 
   // Backslashes are left as-is on purpose: an entry stored as
-  // what-renders-this\includes\x.php unpacks as one flat file on Linux hosts.
+  // my-plugin\includes\x.php unpacks as one flat file on Linux hosts.
   return result.stdout
     .split(/\r?\n/)
     .map((name) => name.trim())
