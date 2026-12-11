@@ -10,6 +10,7 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires PHP: 7.4
  * Requires at least: 6.0
+ * Update URI:  https://github.com/quietcactus/what-renders-this
  */
 
 if (! defined('ABSPATH')) {
@@ -20,12 +21,19 @@ define('WRT_INSPECTOR_DIR', plugin_dir_path(__FILE__));
 define('WRT_INSPECTOR_URL', plugin_dir_url(__FILE__));
 define('WRT_INSPECTOR_VERSION', '1.3.0');
 
+// Must equal the Update URI header, or update checks never reach the updater.
+define('WRT_INSPECTOR_UPDATE_URI', 'https://github.com/quietcactus/what-renders-this');
+
 require_once WRT_INSPECTOR_DIR . 'includes/class-wrt-inspector-gate.php';
 require_once WRT_INSPECTOR_DIR . 'includes/class-wrt-inspector-route.php';
 require_once WRT_INSPECTOR_DIR . 'includes/class-wrt-inspector-trace.php';
 require_once WRT_INSPECTOR_DIR . 'includes/class-wrt-inspector-acf.php';
 require_once WRT_INSPECTOR_DIR . 'includes/class-wrt-inspector-panel.php';
 require_once WRT_INSPECTOR_DIR . 'includes/class-wrt-inspector-state.php';
+require_once WRT_INSPECTOR_DIR . 'includes/class-wrt-inspector-updater.php';
+
+// Outside the gate: updates are offered to every site, inspector on or off.
+WRT_Inspector_Updater::register();
 
 /**
  * Whether the inspector is switched on. Filterable via wrt_inspector_enabled;
