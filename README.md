@@ -2,7 +2,7 @@
 
 A dev-only WordPress plugin that answers, on any frontend page: **which template file rendered this**, what the route and post context are, which ACF field groups are attached, and the ordered chain of theme partials that fired.
 
-- **Version:** 1.3.0
+- **Version:** 1.3.2
 - **Author:** Ian Garcia
 - **License:** GPL-2.0-or-later
 - **Requires PHP:** 7.4+
@@ -49,13 +49,13 @@ Grab `what-renders-this.zip` from the [latest release](https://github.com/quietc
 
 Upgrading from 1.2.0 or earlier, which shipped as `wrt-inspector/`: install this version, then delete the old `wrt-inspector/` folder and reactivate. WordPress treats the renamed directory as a separate plugin, so both will be listed until you remove the old one.
 
-There is nothing to configure. The plugin writes no options, creates no tables, and makes no database writes at all.
+There is nothing to configure. The plugin has no settings and creates no tables. The only thing it stores is the cached update check, a site transient; see [Updates](#updates).
 
 ## Who sees it
 
 Activate it and it works. There is no environment check and nothing to define.
 
-The only gate is **`manage_options`**, and that is deliberate: everything the panel shows — template filenames, ACF group names, local-JSON paths, partial paths — is already in front of that user in the dashboard. The plugin makes no database writes, and field values stay off unless asked for per request. An environment gate would have added no protection while silently disabling the plugin on managed hosts, which report `production` from `wp_get_environment_type()` for staging and dev installs alike.
+The only gate is **`manage_options`**, and that is deliberate: everything the panel shows — template filenames, ACF group names, local-JSON paths, partial paths — is already in front of that user in the dashboard. The inspector makes no database writes, and field values stay off unless asked for per request. An environment gate would have added no protection while silently disabling the plugin on managed hosts, which report `production` from `wp_get_environment_type()` for staging and dev installs alike.
 
 It also skips admin screens, AJAX, REST, cron and WP-CLI. v1 is frontend only.
 
@@ -146,12 +146,20 @@ There is no build step for development — the source in `includes/` and `assets
 
 ```bash
 npm run build
-gh release create "v$(npm run -s build -- --version)" dist/what-renders-this.zip
 ```
 
 The build needs only Node, no `npm install`. It refuses to build if the plugin header, `WRT_INSPECTOR_VERSION` and the `Stable tag` in `readme.txt` disagree, warns when building from anything but a clean, fully merged `main`, and reads the zip back to confirm every file is there under a single top-level `what-renders-this/` directory. A flat zip unpacks loose into `wp-content/plugins/` and WordPress will not recognise it as a plugin.
 
-`scripts/build-dist.js` is a copy of the one in `wp-plugin-starter`, which reads the slug and shipped paths from `package.json` (`name`, `files`) and leaves `tests/` out of the zip. Fix bugs there and copy the file over; do not edit this copy in place.
+`scripts/build-dist.js` and `scripts/release.js` are copies of the ones in `wp-plugin-starter`, which read the slug and shipped paths from `package.json` (`name`, `files`) and leave `tests/` out of the zip. Fix bugs there and copy the files over; do not edit these copies in place.
+
+### Release
+
+1. Bump `Version`, `WRT_INSPECTOR_VERSION` and the readme.txt `Stable tag`, and merge to `main`.
+2. On an up-to-date `main`, run `npm run release`. Add `-- --dry-run` to build and check without publishing.
+
+The script builds the zip and creates the GitHub release with it attached, in the repo the `Update URI` header names. It runs on your machine with the `gh` CLI, logged in, so it needs no GitHub Actions. It refuses to publish from anything but a clean `main` that matches `origin/main`, to a repo that is not public, or a version that is already released.
+
+Sites with auto-updates on install a new release by themselves, so test the zip first.
 
 ### Updates
 
@@ -161,7 +169,7 @@ For that to work:
 
 - the repo is public;
 - the `Update URI` header and `WRT_INSPECTOR_UPDATE_URI` both hold the repo URL, exactly;
-- each release is tagged `vX.Y.Z` matching the header `Version` and has `what-renders-this.zip` attached, which the `gh release create` line above does;
+- each release is tagged `vX.Y.Z` matching the header `Version` and has `what-renders-this.zip` attached, which `npm run release` does;
 - drafts and pre-releases are skipped, since `releases/latest` ignores them.
 
 Check: `php includes/tests/test-updater.php`.

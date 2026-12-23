@@ -13,11 +13,11 @@
  * wp-content/plugins/ and WordPress will not recognise it as a plugin, so the
  * zip is read back and checked before the build passes.
  *
- * No dependencies: the zip step shells out to PowerShell on Windows and to
+ * No dependencies: the zip step uses Windows' built-in tar.exe on Windows and
  * `zip` everywhere else.
  *
  * Run:   npm run build
- * Then:  gh release create "v$(npm run -s build -- --version)" dist/<name>.zip
+ * Then:  npm run release, which builds again and publishes the zip
  *
  * Keep this file identical in every plugin: fix it in wp-plugin-starter and
  * copy it over, rather than editing a copy.
@@ -223,8 +223,10 @@ function psQuote(value) {
 function zip() {
   fs.rmSync(ZIP, { force: true });
 
+  // Not Compress-Archive: launched from pwsh 7 it loads Archive 1.0.1.0, which writes
+  // backslash paths that PHP on Linux extracts as flat files. Full path, since Git Bash's GNU tar can't zip.
   const result = IS_WINDOWS
-    ? powershell('Compress-Archive -LiteralPath ' + psQuote(STAGE) + ' -DestinationPath ' + psQuote(ZIP))
+    ? spawnSync(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-a', '-c', '-f', ZIP, SLUG], { cwd: DIST, encoding: 'utf8' })
     : spawnSync('zip', ['-rq', ZIP, SLUG], { cwd: DIST, encoding: 'utf8' });
 
   if (result.error || result.status !== 0) {
