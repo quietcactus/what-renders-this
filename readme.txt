@@ -41,7 +41,7 @@ The plugin also skips admin screens, AJAX, REST, cron and WP-CLI. It is frontend
 
 No settings, no tables, no tracking. The inspector stores nothing and sends nothing.
 
-The update check asks github.com for the latest release of this plugin and caches the answer in a site transient, for up to 12 hours. It sends no page or field data. When you update, WordPress downloads the zip from GitHub.
+The update check asks github.com for the latest release of this plugin and caches the answer in a site transient, for up to 12 hours. It sends no page or field data, but WordPress includes its version and the site's address in the request, as it does by default. When you update, WordPress downloads the zip from GitHub.
 
 = Known limits =
 
