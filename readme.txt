@@ -4,7 +4,7 @@ Tags: developer, debug, templates, acf, theme
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -96,6 +96,10 @@ Either it was included after `wp_footer`, or it lives outside the parent and chi
 4. The copied markdown report pasted into an AI coding assistant.
 
 == Changelog ==
+
+= 1.3.2 =
+* Added updates from the plugin's GitHub releases, through the normal Plugins screen.
+* Fixed the 1.3.1 release reporting itself as 1.3.0, which made sites keep offering the same update.
 
 = 1.3.0 =
 * Fixed the "Copy context" and close buttons going unreadable on hover when a theme sets a light `button:hover` text color. Hover is now white on near-black.
