@@ -15,8 +15,7 @@
  * answer is cached for 12 hours, a failed check for 1.
  *
  * Releases must be tagged vX.Y.Z (matching the header Version) with
- * what-renders-this.zip attached, as `npm run build` and the README's
- * `gh release create` line produce. The repo must be public.
+ * what-renders-this.zip attached, as `npm run release` does. The repo must be public.
  */
 
 if (! defined('ABSPATH')) {

@@ -146,12 +146,20 @@ There is no build step for development — the source in `includes/` and `assets
 
 ```bash
 npm run build
-gh release create "v$(npm run -s build -- --version)" dist/what-renders-this.zip
 ```
 
 The build needs only Node, no `npm install`. It refuses to build if the plugin header, `WRT_INSPECTOR_VERSION` and the `Stable tag` in `readme.txt` disagree, warns when building from anything but a clean, fully merged `main`, and reads the zip back to confirm every file is there under a single top-level `what-renders-this/` directory. A flat zip unpacks loose into `wp-content/plugins/` and WordPress will not recognise it as a plugin.
 
-`scripts/build-dist.js` is a copy of the one in `wp-plugin-starter`, which reads the slug and shipped paths from `package.json` (`name`, `files`) and leaves `tests/` out of the zip. Fix bugs there and copy the file over; do not edit this copy in place.
+`scripts/build-dist.js` and `scripts/release.js` are copies of the ones in `wp-plugin-starter`, which read the slug and shipped paths from `package.json` (`name`, `files`) and leave `tests/` out of the zip. Fix bugs there and copy the files over; do not edit these copies in place.
+
+### Release
+
+1. Bump `Version`, `WRT_INSPECTOR_VERSION` and the readme.txt `Stable tag`, and merge to `main`.
+2. On an up-to-date `main`, run `npm run release`. Add `-- --dry-run` to build and check without publishing.
+
+The script builds the zip and creates the GitHub release with it attached, in the repo the `Update URI` header names. It runs on your machine with the `gh` CLI, logged in, so it needs no GitHub Actions. It refuses to publish from anything but a clean `main` that matches `origin/main`, to a repo that is not public, or a version that is already released.
+
+Sites with auto-updates on install a new release by themselves, so test the zip first.
 
 ### Updates
 
@@ -161,7 +169,7 @@ For that to work:
 
 - the repo is public;
 - the `Update URI` header and `WRT_INSPECTOR_UPDATE_URI` both hold the repo URL, exactly;
-- each release is tagged `vX.Y.Z` matching the header `Version` and has `what-renders-this.zip` attached, which the `gh release create` line above does;
+- each release is tagged `vX.Y.Z` matching the header `Version` and has `what-renders-this.zip` attached, which `npm run release` does;
 - drafts and pre-releases are skipped, since `releases/latest` ignores them.
 
 Check: `php includes/tests/test-updater.php`.
