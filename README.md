@@ -49,13 +49,13 @@ Grab `what-renders-this.zip` from the [latest release](https://github.com/quietc
 
 Upgrading from 1.2.0 or earlier, which shipped as `wrt-inspector/`: install this version, then delete the old `wrt-inspector/` folder and reactivate. WordPress treats the renamed directory as a separate plugin, so both will be listed until you remove the old one.
 
-There is nothing to configure. The plugin writes no options, creates no tables, and makes no database writes at all.
+There is nothing to configure. The plugin has no settings and creates no tables. The only thing it stores is the cached update check, a site transient; see [Updates](#updates).
 
 ## Who sees it
 
 Activate it and it works. There is no environment check and nothing to define.
 
-The only gate is **`manage_options`**, and that is deliberate: everything the panel shows — template filenames, ACF group names, local-JSON paths, partial paths — is already in front of that user in the dashboard. The plugin makes no database writes, and field values stay off unless asked for per request. An environment gate would have added no protection while silently disabling the plugin on managed hosts, which report `production` from `wp_get_environment_type()` for staging and dev installs alike.
+The only gate is **`manage_options`**, and that is deliberate: everything the panel shows — template filenames, ACF group names, local-JSON paths, partial paths — is already in front of that user in the dashboard. The inspector makes no database writes, and field values stay off unless asked for per request. An environment gate would have added no protection while silently disabling the plugin on managed hosts, which report `production` from `wp_get_environment_type()` for staging and dev installs alike.
 
 It also skips admin screens, AJAX, REST, cron and WP-CLI. v1 is frontend only.
 

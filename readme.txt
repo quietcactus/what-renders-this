@@ -33,13 +33,15 @@ The tracer works one level below WordPress instead, at the PHP language level. I
 
 The only gate is the `manage_options` capability. There is no environment check and nothing to define — activate it and it works.
 
-That is deliberate. Everything the panel shows is already in front of that user in the dashboard, the plugin makes no database writes, and an environment gate would have silently disabled the plugin on managed hosts, which report `production` from `wp_get_environment_type()` for staging and development installs alike.
+That is deliberate. Everything the panel shows is already in front of that user in the dashboard, the inspector makes no database writes, and an environment gate would have silently disabled the plugin on managed hosts, which report `production` from `wp_get_environment_type()` for staging and development installs alike.
 
 The plugin also skips admin screens, AJAX, REST, cron and WP-CLI. It is frontend only.
 
 = Privacy and data =
 
-No options, no tables, no database writes, no network requests, no tracking. Nothing is stored anywhere.
+No settings, no tables, no tracking. The inspector stores nothing and sends nothing.
+
+The update check asks github.com for the latest release of this plugin and caches the answer in a site transient, for up to 12 hours. It sends no page or field data. When you update, WordPress downloads the zip from GitHub.
 
 = Known limits =
 
